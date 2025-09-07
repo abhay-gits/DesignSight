@@ -1,12 +1,16 @@
-import ImageUpload from "./components/ImageUpload"
-
+import { BrowserRouter as Router, Route, Routes } from "react-router-dom"
+import DashboardPage from "./pages/DashboardPage"
+import FeedbackPage from "./pages/FeedbackPage"
 
 function App() {
-const projectId = "123"
+
   return (
-    <div>
-      <ImageUpload projectId={projectId} />
-    </div>
+    <Router>
+      <Routes>
+        <Route path='/' element={<DashboardPage />} />
+        <Route path='/viewer/uploads/:imageId' element={<FeedbackPage />} />
+      </Routes>
+    </Router>
   )
 }
 

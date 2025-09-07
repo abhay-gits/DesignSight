@@ -27,3 +27,13 @@ export const uploadImage = async (req, res) => {
     res.status(500).json({ error: "Failed to upload image" });
   }
 };
+
+export const getImagesByProject = async (req, res) => {
+  const { projectId } = req.params;
+  try {
+    const images = await Image.find({ project: projectId });
+    res.status(200).json(images);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to retrieve images" });
+  }
+};
