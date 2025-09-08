@@ -1,5 +1,6 @@
 import { useState } from "react";
 import axios from "axios";
+import axiosInstance from "../utils/axios";
 
 export default function ProjectCreation({ onProjectCreated }) {
   const [name, setName] = useState("");
@@ -11,7 +12,7 @@ export default function ProjectCreation({ onProjectCreated }) {
 
     try {
       setLoading(true);
-      const res = await axios.post("http://localhost:3000/api/projects", {
+      const res = await axiosInstance.post("/api/projects", {
         name,
       });
       onProjectCreated(res.data);

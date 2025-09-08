@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import ProjectCreation from "../components/ProjectCreation";
 import ProjectList from "../components/ProjectList";
 import ImageUpload from "../components/ImageUpload";
 import ImageGallery from "../components/ImageGallery";
 import logo from '../assets/logo.svg'
+import axiosInstance from "../utils/axios";
 
 const DashboardPage = () => {
     const [projects, setProjects] = useState([])
@@ -14,7 +14,7 @@ const DashboardPage = () => {
     useEffect(() => {
         const fetchProjects = async () => {
             try {
-                const res = await axios.get("http://localhost:3000/api/projects");
+                const res = await axiosInstance.get("/api/projects");
                 setProjects(res.data);
             } catch (err) {
                 console.error("Error fetching projects:", err);
@@ -26,8 +26,8 @@ const DashboardPage = () => {
     const handleProjectSelect = async (project) => {
         setActiveProject(project);
         try {
-            const res = await axios.get(
-                `http://localhost:3000/api/images/${project._id}`
+            const res = await axiosInstance.get(
+                `/api/images/${project._id}`
             );
             setImages(res.data);
         } catch (err) {

@@ -14,7 +14,6 @@ export const uploadImage = async (req, res) => {
   
   try {
     // Get image dimensions from the uploaded file
- // Read the file as a buffer first
     const buffer = fs.readFileSync(path);
     const dimensions = sizeOf(buffer);
     

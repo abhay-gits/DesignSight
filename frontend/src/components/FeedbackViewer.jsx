@@ -32,6 +32,7 @@ const FeedbackViewer = () => {
   const containerRef = useRef(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [displayDimensions, setDisplayDimensions] = useState({ width: 0, height: 0 });
+  const [imageOffset, setImageOffset] = useState({ left: 0, top: 0 });
   const [selectedRole, setSelectedRole] = useState("All");
   const [selectedFeedback, setSelectedFeedback] = useState(null); // Add this state
   const [feedback, setFeedback] = useState([]);
@@ -91,22 +92,35 @@ const FeedbackViewer = () => {
 
   // Track both natural and display dimensions
   useEffect(() => {
-    const updateDimensions = () => {
-      if (imgRef.current) {
-        setDimensions({
-          width: imgRef.current.naturalWidth,
-          height: imgRef.current.naturalHeight,
-        });
-        setDisplayDimensions({
-          width: imgRef.current.clientWidth,
-          height: imgRef.current.clientHeight,
-        });
-      }
+    const updateLayout = () => {
+      if (!imgRef.current || !containerRef.current) return;
+
+      setDimensions({
+        width: imgRef.current.naturalWidth,
+        height: imgRef.current.naturalHeight,
+      });
+      setDisplayDimensions({
+        width: imgRef.current.clientWidth,
+        height: imgRef.current.clientHeight,
+      });
+
+      // Compute img's offset inside the positioned container
+      const imgRect = imgRef.current.getBoundingClientRect();
+      const containerRect = containerRef.current.getBoundingClientRect();
+      setImageOffset({
+        left: Math.round(imgRect.left - containerRect.left),
+        top: Math.round(imgRect.top - containerRect.top),
+      });
     };
 
-    updateDimensions();
-    window.addEventListener('resize', updateDimensions);
-    return () => window.removeEventListener('resize', updateDimensions);
+    updateLayout();
+    window.addEventListener('resize', updateLayout);
+    const containerEl = containerRef.current;
+    if (containerEl) containerEl.addEventListener('scroll', updateLayout);
+    return () => {
+      window.removeEventListener('resize', updateLayout);
+      if (containerEl) containerEl.removeEventListener('scroll', updateLayout);
+    };
   }, [imageData]);
 
   // Calculate scale factors for coordinate mapping
@@ -132,7 +146,7 @@ const FeedbackViewer = () => {
         >
           <img
             ref={imgRef}
-            src={`http://localhost:3000/${imageData?.path?.split('/').pop()}`}
+            src={`${import.meta.env.VITE_API_BASE_URL}/${imageData?.path?.split('/').pop()}`}
             alt="Uploaded design"
             className="w-full h-auto max-w-full max-h-full object-contain rounded-lg shadow"
             onLoad={(e) => {
@@ -147,67 +161,71 @@ const FeedbackViewer = () => {
             }}
           />
           
-          {/* Feedback overlays - Enhanced version */}
-          {filteredFeedback?.map((item, idx) => {
-            if (!item.coords || !dimensions.width || !displayDimensions.width) return null;
-            
-            const { x, y, width, height } = item.coords;
-            
-            const scaledX = x * scaleX;
-            const scaledY = y * scaleY;
-            const scaledWidth = width * scaleX;
-            const scaledHeight = height * scaleY;
-            
-            const color = severityStyles[item.severity] || severityStyles.default;
-            const isSelected = selectedFeedback === idx;
-            
-            return (
-              <div
-                key={idx}
-                role="button"
-                tabIndex={0}
-                aria-label={`Feedback ${idx + 1}: ${item.text}`}
-                className={`absolute border-2 ${color.border} ${color.bg} cursor-pointer transition-all duration-200 rounded-lg ${
-                  isSelected 
-                    ? 'border-4 shadow-lg ring-2 ring-blue-300 z-30' 
-                    : 'hover:shadow-md hover:scale-105 z-20'
-                }`}
-                style={{ 
-                  left: `${scaledX}px`, 
-                  top: `${scaledY}px`, 
-                  width: `${scaledWidth}px`, 
-                  height: `${scaledHeight}px` 
-                }}
-                onClick={() => handleOverlayClick(item, idx)}
-                onKeyPress={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    handleOverlayClick(item, idx);
-                  }
-                }}
-              >
-                {/* Number badge instead of severity for easier identification */}
-                <span
-                  className={`absolute -top-2 -left-2 ${color.badge} text-white text-xs w-6 h-6 rounded-full font-semibold shadow-md flex items-center justify-center`}
+          {/* Anchor that matches the rendered <img> box; overlays are relative to this */}
+          <div
+            className="absolute"
+            style={{
+              left: `${imageOffset.left}px`,
+              top: `${imageOffset.top}px`,
+              width: `${displayDimensions.width}px`,
+              height: `${displayDimensions.height}px`,
+            }}
+          >
+            {filteredFeedback?.map((item, idx) => {
+              if (!item.coords || !dimensions.width || !displayDimensions.width) return null;
+              const { x, y, width, height } = item.coords;
+
+              const scaledX = x * scaleX;
+              const scaledY = y * scaleY;
+              const scaledWidth = width * scaleX;
+              const scaledHeight = height * scaleY;
+
+              const color = severityStyles[item.severity] || severityStyles.default;
+              const isSelected = selectedFeedback === idx;
+
+              return (
+                <div
+                  key={idx}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Feedback ${idx + 1}: ${item.text}`}
+                  className={`absolute border-2 ${color.border} ${color.bg} cursor-pointer transition-all duration-200 rounded-lg ${
+                    isSelected 
+                      ? 'border-4 shadow-lg ring-2 ring-blue-300 z-30' 
+                      : 'hover:shadow-md hover:scale-105 z-20'
+                  }`}
+                  style={{ 
+                    left: `${scaledX}px`, 
+                    top: `${scaledY}px`, 
+                    width: `${scaledWidth}px`, 
+                    height: `${scaledHeight}px` 
+                  }}
+                  onClick={() => handleOverlayClick(item, idx)}
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      handleOverlayClick(item, idx);
+                    }
+                  }}
                 >
-                  {idx + 1}
-                </span>
-                
-                {/* Severity indicator */}
-                <span
-                  className={`absolute -top-1 -right-1 ${color.badge} text-white text-xs px-1 py-0.5 rounded text-[10px] font-semibold`}
-                >
-                  {item.severity?.charAt(0).toUpperCase()}
-                </span>
-                
-                {/* Tooltip on hover for smaller boxes */}
-                {(scaledWidth < 100 || scaledHeight < 50) && (
-                  <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 bg-black/90 text-white text-xs px-2 py-1 rounded whitespace-nowrap opacity-0 hover:opacity-100 transition-opacity pointer-events-none z-40">
-                    {item.text.substring(0, 50)}...
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                  <span
+                    className={`absolute -top-2 -left-2 ${color.badge} text-white text-xs w-6 h-6 rounded-full font-semibold shadow-md flex items-center justify-center`}
+                  >
+                    {idx + 1}
+                  </span>
+                  <span
+                    className={`absolute -top-1 -right-1 ${color.badge} text-white text-xs px-1 py-0.5 rounded text-[10px] font-semibold`}
+                  >
+                    {item.severity?.charAt(0).toUpperCase()}
+                  </span>
+                  {(scaledWidth < 100 || scaledHeight < 50) && (
+                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 bg-black/90 text-white text-xs px-2 py-1 rounded whitespace-nowrap opacity-0 hover:opacity-100 transition-opacity pointer-events-none z-40">
+                      {item.text.substring(0, 50)}...
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 
