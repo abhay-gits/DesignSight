@@ -83,10 +83,10 @@ This app uses `@google/generative-ai` with model `gemini-1.5-flash` to analyze u
 1. Create an API key in Google AI Studio and enable Gemini API for your project.
 2. Put the key in `backend/.env` as `GEMINI_API_KEY`.
 
-### Rough cost estimates
+### Rough cost estimates ($0.000187325 cost per call)
 - `gemini-1.5-flash` is designed for lower-latency and lower-cost usage than Pro models.
 - Each upload triggers one `generateContent` call with one image + prompt.
-- If you do N analyses per day, monthly cost ≈ `N × cost_per_call × 30`.
+- If you do N analyses per day, monthly cost ≈ `N × $0.000187325 × 30`.
 - For small images and short prompts on Flash, per-call cost is often in the fractions-of-a-cent to a few cents range.
 
 ## Troubleshooting
