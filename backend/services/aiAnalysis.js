@@ -8,7 +8,7 @@ dotenv.config();
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
-export async function analyzeImage(imagePath, imageWidth, imageHeight) {
+export async function analyzeImage(imagePath, width, height) {
   try {
     if (!process.env.GEMINI_API_KEY) {
       throw new Error('GEMINI_API_KEY not found in environment variables');
@@ -19,26 +19,35 @@ export async function analyzeImage(imagePath, imageWidth, imageHeight) {
     const mimeType = imagePath.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
     
      const prompt = `
-    Analyze this UI design image (${imageWidth}x${imageHeight} pixels) and identify specific issues.
+Act as an expert UI/UX reviewer. Your task is to analyze the provided user interface image and identify areas for improvement.
 
-    CRITICAL: Return coordinates that are:
-    - x and y: top-left corner position within the image bounds  
-    - width and height: actual size of the problem area
-    - ALL coordinates must be within image bounds (0 to ${imageWidth} for x+width, 0 to ${imageHeight} for y+height)
+For the given image, provide a detailed analysis by generating a JSON array containing at least four distinct feedback items. Each item in the array must be a JSON object that strictly adheres to the following structure:
 
-    Return a JSON array with this EXACT format:
-    [
-      {
-        "coords": { "x": number, "y": number, "width": number, "height": number },
-        "roleTags": ["designer", "developer", "reviewer", "product_manager"],
-        "severity": "high" | "medium" | "low", 
-        "text": "Detailed description with actionable recommendation"
-      }
-    ]
+{ 
+  "imageSize": { "width": Number, "height": Number },
+  "text": "A detailed, actionable suggestion for improving the UI element. Explain the problem and why the change is necessary.",
+  "coords": { "x": Number, "y": Number, "width": Number, "height": Number },
+  "severity": "high" | "medium" | "low",
+  "roleTags": ["designer", "developer", "reviewer", "product manager"],
+  "oriSize": { "width": ${width}, "height": ${height} }
+}
 
-    Focus on accessibility, visual hierarchy, content clarity, and UI patterns.
-    Ensure ALL coordinates are accurate and within the ${imageWidth}x${imageHeight} image bounds.
-    `;
+**CRITICAL:**
+- Dont change the resolution of the image.
+- Dont change the size of the image.
+- Provide coordinates in the same resolution as the image provided.
+- Image size is the size of the image provided.
+- write oriSize width and height as given in the format, dont change it.
+
+**Field Instructions:**
+
+1.  **text**: Your feedback must be constructive and actionable. Clearly identify the UI element, describe the issue, explain its negative impact on usability or user experience, and suggest a specific improvement.
+2.  **coords**: Provide the precise bounding box coordinates (x, y, width, height) that locate the UI element you are critiquing within the image.
+3.  **severity**: Assign a severity level based on the issue's impact. Use high for critical issues that block users, medium for problems that cause significant friction, and low for minor or cosmetic improvements.
+4.  **roleTags**: Populate this array with roles ("designer", "developer", "reviewer", "product manager") who would find this feedback most relevant.
+
+Your final output should only be the raw JSON array, without any additional text, explanations, or markdown formatting.
+`;
 
     const result = await model.generateContent([
       {
@@ -52,6 +61,7 @@ export async function analyzeImage(imagePath, imageWidth, imageHeight) {
 
     const response = await result.response;
     const text = response.text();
+    console.log("Response:", text);
     
 const cleanedText = text
   .replace(/```json/gi, '')

@@ -2,6 +2,8 @@ import mongoose from "mongoose";
 
 const FeedbackSchema = new mongoose.Schema(
   {
+    oriSize: { width: Number, height: Number },
+    imageSize: { width: Number, height: Number },
     text: { type: String, required: true },
     coords: { x: Number, y: Number, width: Number, height: Number },
     severity: { type: String, enum: ["low", "medium", "high"], default: "low" },

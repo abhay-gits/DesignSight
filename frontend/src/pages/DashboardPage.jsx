@@ -15,7 +15,8 @@ const DashboardPage = () => {
         const fetchProjects = async () => {
             try {
                 const res = await axiosInstance.get("/api/projects");
-                setProjects(res.data);
+                const data = Array.isArray(res.data) ? res.data : [];
+                setProjects(data);
             } catch (err) {
                 console.error("Error fetching projects:", err);
             }
@@ -64,7 +65,7 @@ const DashboardPage = () => {
                             <h2 className="text-xl font-bold mb-4 italic">
                                 Upload Images for : {activeProject.name}
                             </h2>
-                            <ImageUpload projectId={activeProject._id} />
+                            <ImageUpload projectId={activeProject._id} onUploadSuccess={(newImage) => setImages((prev) => [...prev, newImage])} />
                             <div className="mt-6">
                                 <ImageGallery images={images} />
                             </div>

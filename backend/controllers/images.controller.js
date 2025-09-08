@@ -22,9 +22,8 @@ export const uploadImage = async (req, res) => {
     
     console.log(`Image dimensions: ${width}x${height}`);
     
-    // Pass dimensions to your AI analysis function
-    const feedback = await analyzeImage(path, width, height);
-    
+      const feedback = await analyzeImage(path, width, height);
+
     console.log("Upload image called");
     
     const newImage = new Image({

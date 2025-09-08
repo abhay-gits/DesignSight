@@ -1,11 +1,12 @@
 export default function ProjectList({ projects, onSelect }) {
+  const items = Array.isArray(projects) ? projects : [];
   return (
     <div className="space-y-2 mt-6">
-      {projects.length === 0 ? (
+      {items.length === 0 ? (
         <p className="text-gray-500">No projects yet.</p>
       ) : (
         <ul className="space-y-2">
-          {projects.map((p) => (
+          {items.map((p) => (
             <li
               key={p._id}
               onClick={() => onSelect(p)}

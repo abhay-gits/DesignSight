@@ -27,6 +27,8 @@ const severityStyles = {
   },
 };
 
+
+
 const FeedbackViewer = () => {
   const imgRef = useRef(null);
   const containerRef = useRef(null);
@@ -144,6 +146,7 @@ const FeedbackViewer = () => {
           className="relative inline-block max-w-4xl max-h-screen overflow-auto border border-gray-200 rounded-lg"
           style={{ maxWidth: '800px', maxHeight: '600px' }}
         >
+        {console.log("Rendering image with path:", imageData?.path)}
           <img
             ref={imgRef}
             src={`${import.meta.env.VITE_API_BASE_URL}/${imageData?.path?.split('/').pop()}`}
@@ -173,8 +176,22 @@ const FeedbackViewer = () => {
           >
             {filteredFeedback?.map((item, idx) => {
               if (!item.coords || !dimensions.width || !displayDimensions.width) return null;
-              const { x, y, width, height } = item.coords;
+              let { x, y, width, height } = item.coords;
+              /* ------- resize in respect to ai image */
+              const originalWidth = item.oriSize.width;
+              const originalHeight = item.oriSize.height;
+              const resWidth = item.imageSize.width;
+              const resHeight = item.imageSize.height;
 
+              const xScale = originalWidth/resWidth;
+              const yScale = originalHeight/resHeight;
+
+              x = x * xScale;
+              y = y * yScale;
+              width = width * xScale;
+              height = height * yScale;
+
+              /* --------------------------------------- */
               const scaledX = x * scaleX;
               const scaledY = y * scaleY;
               const scaledWidth = width * scaleX;
@@ -192,7 +209,7 @@ const FeedbackViewer = () => {
                   className={`absolute border-2 ${color.border} ${color.bg} cursor-pointer transition-all duration-200 rounded-lg ${
                     isSelected 
                       ? 'border-4 shadow-lg ring-2 ring-blue-300 z-30' 
-                      : 'hover:shadow-md hover:scale-105 z-20'
+                      : 'hover:shadow-md z-20'
                   }`}
                   style={{ 
                     left: `${scaledX}px`, 
@@ -295,11 +312,6 @@ const FeedbackViewer = () => {
                     </div>
                     
                     <p className="text-gray-800 mb-4">{item.text}</p>
-                    
-                    {/* Show coordinates for debugging */}
-                    <div className="text-xs text-gray-500 mb-4">
-                      Coordinates: x:{item.coords?.x}, y:{item.coords?.y}, w:{item.coords?.width}, h:{item.coords?.height}
-                    </div>
                     
                     {/* Comments Section - Same as your original */}
                     <div className="border-t border-gray-100 pt-4">

@@ -1,7 +1,7 @@
 import { useState } from "react"
 import axiosInstance from "../utils/axios";
 
-const ImageUpload = ({ projectId }) => {
+const ImageUpload = ({ projectId, onUploadSuccess }) => {
     const [file, setFile] = useState(null);
     const [preview, setPreview] = useState(null);
     const [uploading, setUploading] = useState(false);
@@ -31,6 +31,7 @@ const ImageUpload = ({ projectId }) => {
                 }
             );
             console.log("Upload success:", res.data);
+            onUploadSuccess(res.data);
             alert("Image uploaded!");
         } catch (err) {
             console.error("Upload error:", err);
