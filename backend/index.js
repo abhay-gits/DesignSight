@@ -5,7 +5,7 @@ import dotenv from 'dotenv';
 import projectsRoute from './routes/projects.route.js';
 import imagesRoute from './routes/images.route.js';
 import connectDb from './db/connectDb.js';
-import upload from './utils/multer.js';
+
 
 dotenv.config();
 
@@ -19,7 +19,7 @@ app.get('/', (req, res) => {
   res.json("Hello from the backend!");
 });
 app.use('/api/projects', projectsRoute);
-app.use('/api/images', upload.single('image'), imagesRoute);
+app.use('/api/images', imagesRoute);
 app.use('/uploads', express.static('uploads'));
 
 app.listen(PORT, () => {

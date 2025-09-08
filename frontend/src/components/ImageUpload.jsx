@@ -49,7 +49,7 @@ const ImageUpload = ({ projectId }) => {
                     className="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4
                     file:rounded-lg file:border-0
                     file:text-sm file:font-semibold
-                    file:bg-blue-50 file:text-blue-700
+                    file:bg-blue-50 file:text-emerald-700
                     hover:file:bg-blue-100"
                 />
 
@@ -66,7 +66,7 @@ const ImageUpload = ({ projectId }) => {
                 <button
                     type="submit"
                     disabled={uploading}
-                    className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                    className="w-full bg-green-500 text-white py-2 px-4 rounded-lg hover:bg-green-700 disabled:opacity-50"
                 >
                     {uploading ? "Uploading..." : "Upload Image"}
                 </button>

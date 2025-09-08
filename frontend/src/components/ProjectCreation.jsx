@@ -27,20 +27,20 @@ export default function ProjectCreation({ onProjectCreated }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="p-4 border rounded-lg bg-white shadow space-y-4 max-w-md"
+      className="p-4 rounded-lg bg-white shadow space-y-4 max-w-md"
     >
-      <h2 className="text-lg font-semibold">Create New Project</h2>
+      <h2 className="text-lg font-semibold italic">Create New Project</h2>
       <input
         type="text"
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder="Project name"
-        className="w-full border rounded-lg p-2 text-sm"
+        className="w-full border-emerald-200 border rounded-lg p-2 text-sm"
       />
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 disabled:opacity-50"
+        className="w-full bg-emerald-600 text-white py-2 px-4 rounded-lg hover:bg-emerald-700 disabled:opacity-50"
       >
         {loading ? "Creating..." : "Create Project"}
       </button>

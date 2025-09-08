@@ -8,7 +8,7 @@ function App() {
     <Router>
       <Routes>
         <Route path='/' element={<DashboardPage />} />
-        <Route path='/viewer/uploads/:imageId' element={<FeedbackPage />} />
+        <Route path='/:imageId' element={<FeedbackPage />} />
       </Routes>
     </Router>
   )

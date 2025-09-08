@@ -9,7 +9,7 @@ export default function ProjectList({ projects, onSelect }) {
             <li
               key={p._id}
               onClick={() => onSelect(p)}
-              className="p-3 bg-gray-100 rounded-lg cursor-pointer hover:bg-gray-200"
+              className="p-3 bg-emerald-100 rounded-lg cursor-pointer hover:bg-emerald-200"
             >
               {p.name}
             </li>
