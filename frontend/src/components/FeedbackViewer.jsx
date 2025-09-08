@@ -149,7 +149,7 @@ const FeedbackViewer = () => {
         {console.log("Rendering image with path:", imageData?.path)}
           <img
             ref={imgRef}
-            src={`${import.meta.env.VITE_API_BASE_URL}/${imageData?.path?.split('/').pop()}`}
+            src={imageData?.path ? `${import.meta.env.VITE_API_BASE_URL}/${imageData.path}` : ''}
             alt="Uploaded design"
             className="w-full h-auto max-w-full max-h-full object-contain rounded-lg shadow"
             onLoad={(e) => {
